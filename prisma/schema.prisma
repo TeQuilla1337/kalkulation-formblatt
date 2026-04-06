@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id                 String     @id @default(cuid())
+  title              String
+  tenderNumber       String?
+  constructionSite   String?
+  serviceTitle       String?
+  bidder             String?
+  useDirectLaborCost Boolean    @default(true)
+  directLaborCost    Float      @default(0)
+  hourlyRate         Float      @default(59)
+  totalHours         Float      @default(0)
+  materialCost       Float      @default(0)
+  equipmentCost      Float      @default(0)
+  otherCost          Float      @default(0)
+  subcontractorCost  Float      @default(0)
+  targetNetTotal     Float      @default(0)
+  siteOverhead       Float      @default(0)
+  generalOverhead    Float      @default(0)
+  profit             Float      @default(0)
+  operatingRisk      Float      @default(0)
+  performanceRisk    Float      @default(0)
+  calculationMode    String     @default("TARGET_SUM")
+  notes              String?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  positions          Position[]
+}
+
+model Position {
+  id          String   @id @default(cuid())
+  projectId   String
+  code        String
+  shortText   String
+  quantity    Float    @default(0)
+  unit        String
+  timeFactor  Float    @default(0)
+  labor       Float    @default(0)
+  material    Float    @default(0)
+  equipment   Float    @default(0)
+  other       Float    @default(0)
+  unitPrice   Float    @default(0)
+  lineTotal   Float    @default(0)
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
